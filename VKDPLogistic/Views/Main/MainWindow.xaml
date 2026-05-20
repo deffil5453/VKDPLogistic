@@ -1,0 +1,132 @@
+﻿<Window x:Class="VKDPLogistic.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:VKDPLogistic"
+        mc:Ignorable="d"
+        xmlns:vm="clr-namespace:VKDPLogistic.ViewModels"
+        xmlns:views="clr-namespace:VKDPLogistic.Views.UserControls"
+        Title="Главное окно" Height="650" Width="1100">
+    <Window.Resources>
+        <!-- Маппинг ViewModel → View -->
+        <DataTemplate DataType="{x:Type vm:VehicleListViewModel}">
+            <views:VehicleListView/>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:TriplistViewModel}">
+            <views:TripListView/>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:FuelListViewModel}">
+            <views:FuelListView/>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:ReportFleetViewModel}">
+            <views:ReportFleetView/>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:DriverListViewModel}">
+            <views:DriverListView/>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:MaterialListViewModel}">
+            <views:MaterialListView/>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:MaintenanceListViewModel}">
+            <views:MaintenanceListView/>
+        </DataTemplate>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="260"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- ⚪ Левое меню с чёткой границей -->
+        <Border Grid.Column="0" 
+                Background="{StaticResource SidebarBrush}"
+                BorderBrush="{StaticResource BorderBrush}" 
+                BorderThickness="0,0,1,0">
+            <!-- ✅ Граница только справа -->
+
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <!-- Заголовок меню -->
+                <StackPanel Grid.Row="0" Margin="0,25,0,20">
+                    <TextBlock Text="🚛 ВКДП Логистика" 
+                               Foreground="{StaticResource PrimaryBrush}" 
+                               FontSize="20" FontWeight="Bold"
+                               HorizontalAlignment="Center"/>
+                    <TextBlock Text="{Binding UserName}" 
+                                
+                               FontSize="13"
+                               HorizontalAlignment="Center" Margin="0,5,0,0"/>
+                    <Rectangle Height="1" Fill="{StaticResource BorderBrush}" 
+                               Margin="20,15,20,0" Opacity="0.6"/>
+                </StackPanel>
+
+                <!-- Кнопки меню -->
+                <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Margin="0,10,0,0">
+                    <StackPanel>
+                        <Button Content="🚚 Транспортные средства" 
+                                Command="{Binding ShowVehicleListCommand}" 
+                                Style="{StaticResource SidebarButton}"/>
+
+                        <Button Content="🔧 ТО и ремонты" Command="{Binding ShowMaintenanceCommand}" 
+                                Style="{StaticResource SidebarButton}">
+                           
+                        </Button>
+
+                        <Button Content="📋 Задания-наряды" 
+                                Command="{Binding ShowTripListCommand}" 
+                                Style="{StaticResource SidebarButton}"/>
+
+                        <!-- Кнопки только для админа -->
+                        <Button Content="👨‍✈️ Водители" 
+                                Command="{Binding ShowDriversCommand}" 
+                                Style="{StaticResource SidebarButtonAdmin}"/>
+                        <Button Content="📦 Типы грузов" 
+                                Command="{Binding ShowMaterialsCommand}" 
+                                Style="{StaticResource SidebarButtonAdmin}"/>
+
+                        <Button Content="⛽ Учёт топлива" 
+                                Command="{Binding ShowFuelListCommand}" 
+                                Style="{StaticResource SidebarButton}"/>
+                        <Button Content="📈 Отчёты и аналитика" 
+                                Command="{Binding ShowReportCommand}" 
+                                Style="{StaticResource SidebarButton}"/>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <!-- Кнопка выхода -->
+                <Border Grid.Row="2" Padding="20,20" 
+                        BorderThickness="0,1,0,0" BorderBrush="{StaticResource BorderBrush}">
+                    <Button Content="🚪 Выйти из системы" 
+                            Command="{Binding LogoutCommand}" 
+                            Style="{StaticResource SidebarButtonLogout}"/>
+                </Border>
+            </Grid>
+        </Border>
+
+        <!-- ⚪ Область контента с лёгкой тенью для глубины -->
+        <Border Grid.Column="1" Background="{StaticResource BackgroundBrush}" Padding="30">
+            <Border.Effect>
+                <DropShadowEffect Color="#000000" BlurRadius="20" ShadowDepth="0" Opacity="0.05"/>
+            </Border.Effect>
+
+            <Grid>
+                <!-- Заголовок страницы -->
+                <TextBlock Text="Панель управления" 
+                           Style="{StaticResource PageTitle}" 
+                           VerticalAlignment="Top" HorizontalAlignment="Left"/>
+
+                <!-- Основной контент -->
+                <ContentControl Content="{Binding CurrentView}" 
+                                Margin="0,50,0,0"
+                                VerticalAlignment="Top"/>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>

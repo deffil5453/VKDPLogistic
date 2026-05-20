@@ -1,0 +1,93 @@
+﻿<UserControl x:Class="VKDPLogistic.Views.UserControls.ReportFleetView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:local="clr-namespace:VKDPLogistic.Views.UserControls"
+             mc:Ignorable="d" 
+             d:DesignHeight="450" d:DesignWidth="800">
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Заголовок -->
+        <TextBlock Text="📈 Отчёты по автопарку" Style="{StaticResource PageTitle}" Grid.Row="0" Margin="0,0,0,20"/>
+
+        <!-- Фильтры в карточке -->
+        <Border Grid.Row="1" Style="{StaticResource Card}" Padding="20,15" Margin="0,0,0,20">
+            <WrapPanel>
+                <TextBlock Text="С даты:" Style="{StaticResource Label}" Margin="0,0,8,0"/>
+                <DatePicker SelectedDate="{Binding StartDate}" Width="120" Height="38" Margin="0,0,15,0"/>
+
+                <TextBlock Text="по дату:" Style="{StaticResource Label}" Margin="0,0,8,0"/>
+                <DatePicker SelectedDate="{Binding EndDate}" Width="120" Height="38" Margin="0,0,20,0"/>
+
+                <TextBlock Text="Автомобиль:" Style="{StaticResource Label}" Margin="0,0,8,0"/>
+                <ComboBox ItemsSource="{Binding Vehicles}" 
+                          SelectedItem="{Binding SelectedVehicle}" 
+                          Width="180" Height="38" Margin="0,0,20,0">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding LicensePlate, TargetNullValue='Все автомобили'}"/>
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+
+                <Button Content="📊 Сформировать" Command="{Binding GenerateCommand}" 
+                        Width="130" Height="38" Margin="0,0,8,0"/>
+                <Button Content="🔄 Сбросить" Command="{Binding ClearCommand}" 
+                        Style="{StaticResource SecondaryButton}" Width="110" Height="38"/>
+            </WrapPanel>
+        </Border>
+
+        <!-- Таблица отчёта в карточке -->
+        <Border Grid.Row="2" Style="{StaticResource Card}" Padding="0">
+            <DataGrid ItemsSource="{Binding ReportRows}" 
+                      AutoGenerateColumns="False" IsReadOnly="True" 
+                      GridLinesVisibility="Horizontal" CanUserAddRows="False"
+                      BorderThickness="0"
+                      >
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="Госномер" Binding="{Binding LicensePlate}" Width="1*"/>
+                    <DataGridTextColumn Header="Марка / Модель" Binding="{Binding BrandModel}" Width="1.5*"/>
+                    <DataGridTextColumn Header="Рейсов" Binding="{Binding TripCount}" Width="0.8*"/>
+                    <DataGridTextColumn Header="Литры" Binding="{Binding FuelLiters, StringFormat={}{0:F1}}" Width="0.9*"/>
+                    <DataGridTextColumn Header="Пробег (км)" Binding="{Binding Mileage, StringFormat={}{0:F1}}" Width="1*"/>
+                    <DataGridTextColumn Header="Расход л/100км" Binding="{Binding Consumption100km, StringFormat={}{0:F2}}" Width="1.2*" FontWeight="SemiBold"/>
+                </DataGrid.Columns>
+                <!-- Запасной стиль для заголовков -->
+                <DataGrid.ColumnHeaderStyle>
+                    <Style TargetType="DataGridColumnHeader">
+                        <Setter Property="Background" Value="{StaticResource PrimaryBrush}"/>
+                        <Setter Property="Foreground" Value="White"/>
+                        <Setter Property="FontWeight" Value="SemiBold"/>
+                        <Setter Property="Padding" Value="12,8"/>
+                        <Setter Property="HorizontalContentAlignment" Value="Left"/>
+                    </Style>
+                </DataGrid.ColumnHeaderStyle>
+            </DataGrid>
+        </Border>
+
+        <!-- Итоги и экспорт в карточке -->
+        <Border Grid.Row="3" Style="{StaticResource Card}" HorizontalAlignment="Right" Padding="20,12" Margin="0,15,0,0">
+            <StackPanel Orientation="Horizontal">
+                <StackPanel Orientation="Horizontal" Margin="0,0,25,0">
+                    <TextBlock Text="🚚 Рейсов:" VerticalAlignment="Center" Margin="0,0,8,0" FontWeight="Medium"/>
+                    <TextBlock Text="{Binding TotalTrips}" VerticalAlignment="Center" FontWeight="Bold" FontSize="15"/>
+                </StackPanel>
+
+                <StackPanel Orientation="Horizontal" Margin="0,0,25,0">
+                    <TextBlock Text="⛽ Литров:" VerticalAlignment="Center" Margin="0,0,8,0" FontWeight="Medium"/>
+                    <TextBlock Text="{Binding TotalLiters, StringFormat={}{0:F1}}" VerticalAlignment="Center" FontWeight="Bold" FontSize="15"/>
+                </StackPanel>
+
+                <Button Content="📥 Экспорт CSV" Command="{Binding ExportCommand}" 
+                         Width="130" Height="38"/>
+            </StackPanel>
+        </Border>
+    </Grid>
+</UserControl>

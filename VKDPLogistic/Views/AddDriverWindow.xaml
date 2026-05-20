@@ -1,0 +1,64 @@
+﻿<Window x:Class="VKDPLogistic.Views.AddDriverWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:VKDPLogistic.Views"
+        mc:Ignorable="d"
+        Title="Добавить водителя" Height="592" Width="800">
+    <Grid Margin="25">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Заголовок -->
+        <TextBlock Text="Новый водитель" Style="{StaticResource PageTitle}" Grid.Row="0" Margin="0,0,0,20"/>
+
+        <!-- Форма в карточке -->
+        <Border Grid.Row="1" Style="{StaticResource Card}">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <StackPanel>
+                    <StackPanel Margin="0,0,0,16">
+                        <TextBlock Text="Фамилия *" Style="{StaticResource Label}"/>
+                        <TextBox Text="{Binding LastName, UpdateSourceTrigger=PropertyChanged}" Height="42"/>
+                    </StackPanel>
+
+                    <StackPanel Margin="0,0,0,16">
+                        <TextBlock Text="Имя *" Style="{StaticResource Label}"/>
+                        <TextBox Text="{Binding FirstName, UpdateSourceTrigger=PropertyChanged}" Height="42"/>
+                    </StackPanel>
+
+                    <StackPanel Margin="0,0,0,16">
+                        <TextBlock Text="Отчество" Style="{StaticResource Label}"/>
+                        <TextBox Text="{Binding MiddleName, UpdateSourceTrigger=PropertyChanged}" Height="42"/>
+                    </StackPanel>
+
+                    <StackPanel Margin="0,0,0,16">
+                        <TextBlock Text="Номер прав *" Style="{StaticResource Label}"/>
+                        <TextBox Text="{Binding LicenseNumber, UpdateSourceTrigger=PropertyChanged}" Height="42"/>
+                    </StackPanel>
+
+                    <StackPanel Margin="0,0,0,16">
+                        <TextBlock Text="Телефон" Style="{StaticResource Label}"/>
+                        <TextBox Text="{Binding Phone, UpdateSourceTrigger=PropertyChanged}" Height="42"/>
+                    </StackPanel>
+
+                    <StackPanel>
+                        <TextBlock Text="Отдел / Парк" Style="{StaticResource Label}"/>
+                        <TextBox Text="{Binding Department, UpdateSourceTrigger=PropertyChanged}" Height="42"/>
+                    </StackPanel>
+                </StackPanel>
+            </ScrollViewer>
+        </Border>
+
+        <!-- Кнопки -->
+        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,20,0,0">
+            <Button Content="Отмена" Command="{Binding CancelCommand}" 
+                    Width="120" Height="42" Style="{StaticResource SecondaryButton}" Margin="0,0,12,0"/>
+            <Button Content="💾 Сохранить" Command="{Binding SaveCommand}" 
+                    Width="140" Height="42" Style="{StaticResource SuccessButton}"/>
+        </StackPanel>
+    </Grid>
+</Window>

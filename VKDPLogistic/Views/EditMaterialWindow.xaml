@@ -1,0 +1,42 @@
+﻿<Window x:Class="VKDPLogistic.Views.EditMaterialWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:VKDPLogistic.Views"
+        mc:Ignorable="d"
+        Title="Редактирование материала" Height="450" Width="800">
+    <Grid Margin="25">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Заголовок -->
+        <TextBlock Text="Редактирование материала" Style="{StaticResource PageTitle}" Grid.Row="0" Margin="0,0,0,20"/>
+
+        <!-- Форма в карточке -->
+        <Border Grid.Row="1" Style="{StaticResource Card}">
+            <StackPanel>
+                <StackPanel Margin="0,0,0,20">
+                    <TextBlock Text="Наименование груза *" Style="{StaticResource Label}"/>
+                    <TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" Height="42"/>
+                </StackPanel>
+
+                <StackPanel>
+                    <TextBlock Text="Единица измерения" Style="{StaticResource Label}"/>
+                    <TextBox Text="{Binding UnitOfMeasure, UpdateSourceTrigger=PropertyChanged}" Height="42"/>
+                </StackPanel>
+            </StackPanel>
+        </Border>
+
+        <!-- Кнопки -->
+        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,20,0,0">
+            <Button Content="Отмена" Command="{Binding CancelCommand}" 
+                    Width="120" Height="42" Style="{StaticResource SecondaryButton}" Margin="0,0,12,0"/>
+            <Button Content="💾 Сохранить изменения" Command="{Binding SaveCommand}" 
+                    Width="180" Height="42" Style="{StaticResource WarningButton}"/>
+        </StackPanel>
+    </Grid>
+</Window>

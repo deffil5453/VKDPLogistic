@@ -1,0 +1,76 @@
+﻿<Window x:Class="VKDPLogistic.Views.EditFuelWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:VKDPLogistic.Views"
+        mc:Ignorable="d"
+        Title="Редактирование заправки" Height="550" Width="800">
+    <Grid Margin="25">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Заголовок -->
+        <TextBlock Text="Редактирование заправки" Style="{StaticResource PageTitle}" Grid.Row="0" Margin="0,0,0,20"/>
+
+        <!-- Форма в карточке -->
+        <Border Grid.Row="1" Style="{StaticResource Card}">
+            <StackPanel>
+                <!-- Рейс -->
+                <StackPanel Margin="0,0,0,16">
+                    <TextBlock Text="Рейс *" Style="{StaticResource Label}"/>
+                    <ComboBox ItemsSource="{Binding Trips}" 
+                              SelectedItem="{Binding SelectedTrip}" 
+                              Height="42">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock>
+                                    <Run Text="{Binding DepartureTime, StringFormat=dd.MM.yyyy HH:mm}"/>
+                                    <Run Text=" — "/>
+                                    <Run Text="{Binding StartLocation}"/>
+                                    <Run Text=" → "/>
+                                    <Run Text="{Binding EndLocation}"/>
+                                </TextBlock>
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+                </StackPanel>
+
+                <!-- Дата -->
+                <StackPanel Margin="0,0,0,16">
+                    <TextBlock Text="Дата заправки" Style="{StaticResource Label}"/>
+                    <DatePicker SelectedDate="{Binding RecordDate}" Height="42"/>
+                </StackPanel>
+
+                <!-- Литры -->
+                <StackPanel Margin="0,0,0,16">
+                    <TextBlock Text="Объём (литры)" Style="{StaticResource Label}"/>
+                    <TextBox Text="{Binding Liters, UpdateSourceTrigger=PropertyChanged}" Height="42"/>
+                </StackPanel>
+
+                <!-- Цена -->
+                <StackPanel Margin="0,0,0,16">
+                    <TextBlock Text="Цена за литр (₽)" Style="{StaticResource Label}"/>
+                    <TextBox Text="{Binding Price, UpdateSourceTrigger=PropertyChanged}" Height="42"/>
+                </StackPanel>
+
+                <!-- Пробег -->
+                <StackPanel>
+                    <TextBlock Text="Пробег на момент заправки (км)" Style="{StaticResource Label}"/>
+                    <TextBox Text="{Binding Odometer, UpdateSourceTrigger=PropertyChanged}" Height="42"/>
+                </StackPanel>
+            </StackPanel>
+        </Border>
+
+        <!-- Кнопки -->
+        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,20,0,0">
+            <Button Content="Отмена" Command="{Binding CancelCommand}" 
+                    Width="120" Height="42" Style="{StaticResource SecondaryButton}" Margin="0,0,12,0"/>
+            <Button Content="💾 Сохранить изменения" Command="{Binding SaveCommand}" 
+                    Width="180" Height="42" Style="{StaticResource WarningButton}"/>
+        </StackPanel>
+    </Grid>
+</Window>
