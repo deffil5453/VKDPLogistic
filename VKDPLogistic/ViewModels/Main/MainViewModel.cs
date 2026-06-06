@@ -34,6 +34,7 @@ namespace VKDPLogistic.ViewModels.Main
         public ICommand ShowDriversCommand { get; set; }
         public ICommand ShowMaterialsCommand { get; set; }
         public ICommand ShowMaintenanceCommand { get; set; }
+        public ICommand ShowServiceTypesCommand { get; set; }
         public MainViewModel(string loggedInUserName, bool isAdmin)
         {
             _userName = loggedInUserName;
@@ -48,7 +49,12 @@ namespace VKDPLogistic.ViewModels.Main
             ShowDriversCommand = new ProgramCommand(OnShowDrivers);
             ShowMaterialsCommand = new ProgramCommand(OnShowMaterials);
             ShowMaintenanceCommand = new ProgramCommand(OnShowMaintenance);
+            ShowServiceTypesCommand = new ProgramCommand(OnShowServiceTypes);
             OnShowVehicleList(null);
+        }
+        private void OnShowServiceTypes(object parameter)
+        {
+            CurrentView = new ServiceTypeListViewModel();
         }
         private void OnShowMaintenance(object parameter)
         {

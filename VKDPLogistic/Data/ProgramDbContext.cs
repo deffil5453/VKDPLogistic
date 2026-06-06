@@ -21,6 +21,7 @@ namespace VKDPLogistic.Data
         public DbSet<MaintenanceRecord> MaintenanceRecords { get; set; }
         public DbSet<User> Users { get; set; }
         public DbSet<Role> Roles { get; set; }
+        public DbSet<ServiceType> ServiceTypes { get; set; }
 
         // === Настройка строки подключения ===
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
@@ -75,12 +76,31 @@ namespace VKDPLogistic.Data
                 new Role { IdentificationNumber = 2, RoleName = "Диспетчер" },
                 new Role { IdentificationNumber = 3, RoleName = "Бухгалтер" }
             );
+            // Конфигурация справочника видов работ ТО
+            modelBuilder.Entity<ServiceType>(entity =>
+            {
+                entity.HasKey(e => e.IdentificationNumber);
+                entity.Property(e => e.Name).IsRequired().HasMaxLength(100);
+                entity.Property(e => e.UnitOfMeasure).HasMaxLength(50);
+                entity.Property(e => e.Description).HasMaxLength(200);
 
+                // ✅ Связь с MaintenanceRecord (один вид работ → много записей ТО)
+                entity.HasMany(e => e.MaintenanceRecords)
+                      .WithOne(m => m.ServiceType)
+                      .HasForeignKey(m => m.ServiceTypeId)
+                      .OnDelete(DeleteBehavior.Restrict); // ✅ При удалении вида работ не удаляем записи ТО, а обнуляем ссылку
+            });
             modelBuilder.Entity<User>().HasData(
                 new User { IdentificationNumber = 1, Login = "admin", PasswordHash = "admin123", RoleIdentificationNumber = 1, IsActive = true, CreatedAt = new DateTime(2024, 1, 1) },
                 new User { IdentificationNumber = 2, Login = "dispatcher", PasswordHash = "123456", RoleIdentificationNumber = 2, IsActive = true, CreatedAt = new DateTime(2024, 1, 1) }
             );
-
+            modelBuilder.Entity<ServiceType>().HasData(
+                new ServiceType { IdentificationNumber = 1, Name = "ТО-1", UnitOfMeasure = "км", Description = "Плановое техническое обслуживание №1", IntervalKm = 10000, IntervalMonths = 6 },
+                new ServiceType { IdentificationNumber = 2, Name = "ТО-2", UnitOfMeasure = "км", Description = "Расширенное техническое обслуживание №2", IntervalKm = 20000, IntervalMonths = 12 },
+                new ServiceType { IdentificationNumber = 3, Name = "Замена масла", UnitOfMeasure = "разово", Description = "Замена моторного масла и фильтра", IntervalKm = 15000, IntervalMonths = 12 },
+                new ServiceType { IdentificationNumber = 4, Name = "Диагностика", UnitOfMeasure = "разово", Description = "Компьютерная диагностика систем" },
+                new ServiceType { IdentificationNumber = 5, Name = "Ремонт ходовой", UnitOfMeasure = "разово", Description = "Ремонт подвески, рулевого управления" }
+            );
             modelBuilder.Entity<MaterialType>().HasData(
                 new MaterialType { IdentificationNumber = 1, Name = "Щепа древесная", UnitOfMeasure = "т" },
                 new MaterialType { IdentificationNumber = 2, Name = "Пиломатериалы (брус)", UnitOfMeasure = "м³" },
@@ -144,17 +164,30 @@ namespace VKDPLogistic.Data
             );
 
             modelBuilder.Entity<MaintenanceRecord>().HasData(
-                new MaintenanceRecord
-                {
-                    IdentificationNumber = 1,
-                    VehicleIdentificationNumber = 2,
-                    RecordDate = new DateTime(2024, 10, 20),
-                    Type = "ТО-2",
-                    Description = "Замена тормозных колодок, фильтров",
-                    EstimatedCost = 15000.0m,
-                    ActualCost = 14800.0m,
-                    CompletionStatus = "Завершено"
-                }
+                 new MaintenanceRecord
+                 {
+                     IdentificationNumber = 1,
+                     VehicleIdentificationNumber = 2,
+                     ServiceTypeId = 1,  // ✅ Ссылка на "ТО-1" из справочника
+                     RecordDate = new DateTime(2024, 10, 20),
+                     Type = "ТО-2",
+                     Description = "Замена тормозных колодок, фильтров",
+                     EstimatedCost = 15000.0m,
+                     ActualCost = 14800.0m,
+                     CompletionStatus = "Завершено"
+                 },
+                 new MaintenanceRecord
+                 {
+                     IdentificationNumber = 2,
+                     VehicleIdentificationNumber = 1,
+                     ServiceTypeId = 3,  // ✅ Ссылка на "Замена масла"
+                     RecordDate = new DateTime(2024, 11, 5),
+                     Type = "Замена масла",
+                     Description = "Замена моторного масла 5W-40, фильтра",
+                     EstimatedCost = 4500.0m,
+                     ActualCost = 4200.0m,
+                     CompletionStatus = "Завершено"
+                 }
             );
         }
 

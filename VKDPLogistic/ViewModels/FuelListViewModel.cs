@@ -40,31 +40,26 @@ namespace VKDPLogistic.ViewModels
             get { return _startDate; }
             set { _startDate = value; OnPropertyChanged("StartDate"); }
         }
-
         public DateTime EndDate
         {
             get { return _endDate; }
             set { _endDate = value; OnPropertyChanged("EndDate"); }
         }
-
         public Vehicle SelectedVehicleFilter
         {
             get { return _selectedVehicleFilter; }
             set { _selectedVehicleFilter = value; OnPropertyChanged("SelectedVehicleFilter"); }
         }
-
         public ObservableCollection<Vehicle> Vehicles
         {
             get { return _vehicles; }
             set { _vehicles = value; OnPropertyChanged("Vehicles"); }
         }
-
         public ObservableCollection<FuelRow> Records
         {
             get { return _records; }
             set { _records = value; OnPropertyChanged("Records"); }
         }
-
         public decimal TotalCost
         {
             get { return _totalCost; }
@@ -75,13 +70,13 @@ namespace VKDPLogistic.ViewModels
         public ICommand AddRecordCommand { get; set; }
         public ICommand ClearFiltersCommand { get; set; }
         public ICommand EditRecordCommand { get; set; }
+
         public FuelListViewModel()
         {
             context = new ProgramDbContext();
             StartDate = DateTime.Today.AddDays(-30);
             EndDate = DateTime.Today;
 
-            // Загружаем транспорт + опция "Все"
             Vehicles = new ObservableCollection<Vehicle>();
             Vehicle allOption = new Vehicle();
             allOption.IdentificationNumber = 0;
@@ -99,6 +94,7 @@ namespace VKDPLogistic.ViewModels
             EditRecordCommand = new ProgramCommand(EditRecord);
             LoadRecords(null);
         }
+
         private void EditRecord(object parameter)
         {
             if (SelectedFuelRow == null)
@@ -107,7 +103,7 @@ namespace VKDPLogistic.ViewModels
                 return;
             }
 
-            // ✅ Ищем запись по дате и госномеру из плоской строки
+            // Ищем сущность по дате и госномеру
             FuelRecord recordToEdit = null;
             foreach (FuelRecord fr in context.FuelRecords.Include(f => f.Trip))
             {
@@ -126,28 +122,49 @@ namespace VKDPLogistic.ViewModels
                 return;
             }
 
+            // ✅ Передаём сущность + контекст в редактор
             var window = new Views.EditFuelWindow();
-            window.DataContext = new EditFuelViewModel(recordToEdit);
+            window.DataContext = new EditFuelViewModel(recordToEdit, context);
             bool? result = window.ShowDialog();
 
+            // ✅ После редактирования обновляем плоскую строку И уведомляем интерфейс
             if (result == true)
             {
                 LoadRecords(null);
+                //foreach (FuelRow row in Records)
+                //{
+                //    if (row.Date.Date == recordToEdit.RecordDate.Date &&
+                //        row.LicensePlate == recordToEdit.Trip?.Vehicle?.LicensePlate)
+                //    {
+                //        row.Date = recordToEdit.RecordDate;
+                //        row.LicensePlate = recordToEdit.Trip?.Vehicle?.LicensePlate ?? "";
+                //        row.DriverName = GetDriverFullName(recordToEdit.Trip?.Driver);
+                //        row.Liters = recordToEdit.LitersAdded;
+                //        row.Price = recordToEdit.PricePerLiter;
+                //        row.Odometer = recordToEdit.OdometerReading;
+                //        row.Total = recordToEdit.LitersAdded * recordToEdit.PricePerLiter;
+                //        row.TripRoute = recordToEdit.Trip?.StartLocation + " → " + recordToEdit.Trip?.EndLocation;
+                //        break;
+                //    }
+                //}
+                // ✅ КЛЮЧЕВОЕ: принудительно обновляем таблицу
+                OnPropertyChanged("Records");
+                OnPropertyChanged("TotalCost");
             }
         }
+
         private void LoadRecords(object parameter)
         {
             Records = new ObservableCollection<FuelRow>();
             TotalCost = 0m;
 
-            // ✅ Явная загрузка связанных данных через Include
             var query = context.FuelRecords
                 .Include(f => f.Trip)
                     .ThenInclude(t => t.Vehicle)
                 .Include(f => f.Trip)
                     .ThenInclude(t => t.Driver);
 
-            var recordsList = new System.Collections.Generic.List<FuelRecord>();
+            var recordsList = new List<FuelRecord>();
             foreach (FuelRecord rec in query)
             {
                 recordsList.Add(rec);
@@ -155,11 +172,9 @@ namespace VKDPLogistic.ViewModels
 
             foreach (FuelRecord rec in recordsList)
             {
-                // Фильтр по дате
                 if (rec.RecordDate.Date < StartDate.Date) continue;
                 if (rec.RecordDate.Date > EndDate.Date.AddDays(1)) continue;
 
-                // Фильтр по транспорту
                 if (SelectedVehicleFilter != null && SelectedVehicleFilter.IdentificationNumber > 0)
                 {
                     if (rec.Trip.VehicleIdentificationNumber != SelectedVehicleFilter.IdentificationNumber) continue;
@@ -212,6 +227,7 @@ namespace VKDPLogistic.ViewModels
             LoadRecords(null);
         }
     }
+
     public class FuelRow
     {
         public DateTime Date { get; set; }

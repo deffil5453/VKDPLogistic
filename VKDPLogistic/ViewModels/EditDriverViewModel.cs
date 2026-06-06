@@ -19,7 +19,9 @@ namespace VKDPLogistic.ViewModels
         }
 
         private ProgramDbContext context;
-        private Driver _editingDriver;
+        private Driver _editingDriver; // ✅ Это ТОТ ЖЕ объект, что в таблице!
+
+        // Поля формы (привязаны к UI)
         private string _lastName;
         private string _firstName;
         private string _middleName;
@@ -27,20 +29,78 @@ namespace VKDPLogistic.ViewModels
         private string _phone;
         private string _department;
 
-        public string LastName { get { return _lastName; } set { _lastName = value; OnPropertyChanged("LastName"); } }
-        public string FirstName { get { return _firstName; } set { _firstName = value; OnPropertyChanged("FirstName"); } }
-        public string MiddleName { get { return _middleName; } set { _middleName = value; OnPropertyChanged("MiddleName"); } }
-        public string LicenseNumber { get { return _licenseNumber; } set { _licenseNumber = value; OnPropertyChanged("LicenseNumber"); } }
-        public string Phone { get { return _phone; } set { _phone = value; OnPropertyChanged("Phone"); } }
-        public string Department { get { return _department; } set { _department = value; OnPropertyChanged("Department"); } }
+        public string LastName
+        {
+            get { return _lastName; }
+            set
+            {
+                _lastName = value;
+                OnPropertyChanged("LastName");
+                // ✅ МГНОВЕННО обновляем сущность в таблице
+                if (_editingDriver != null) _editingDriver.LastName = value;
+            }
+        }
+        public string FirstName
+        {
+            get { return _firstName; }
+            set
+            {
+                _firstName = value;
+                OnPropertyChanged("FirstName");
+                if (_editingDriver != null) _editingDriver.FirstName = value;
+            }
+        }
+        public string MiddleName
+        {
+            get { return _middleName; }
+            set
+            {
+                _middleName = value;
+                OnPropertyChanged("MiddleName");
+                if (_editingDriver != null) _editingDriver.MiddleName = value;
+            }
+        }
+        public string LicenseNumber
+        {
+            get { return _licenseNumber; }
+            set
+            {
+                _licenseNumber = value;
+                OnPropertyChanged("LicenseNumber");
+                if (_editingDriver != null) _editingDriver.LicenseNumber = value;
+            }
+        }
+        public string Phone
+        {
+            get { return _phone; }
+            set
+            {
+                _phone = value;
+                OnPropertyChanged("Phone");
+                if (_editingDriver != null) _editingDriver.Phone = value;
+            }
+        }
+        public string Department
+        {
+            get { return _department; }
+            set
+            {
+                _department = value;
+                OnPropertyChanged("Department");
+                if (_editingDriver != null) _editingDriver.Department = value;
+            }
+        }
 
         public ICommand SaveCommand { get; set; }
         public ICommand CancelCommand { get; set; }
 
-        public EditDriverViewModel(Driver driverToEdit)
+        // ✅ Конструктор принимает объект + контекст
+        public EditDriverViewModel(Driver driverToEdit, ProgramDbContext sharedContext)
         {
-            context = new ProgramDbContext();
-            _editingDriver = driverToEdit;
+            context = sharedContext;
+            _editingDriver = driverToEdit; // ✅ Это тот же объект, что в таблице!
+
+            // Заполняем поля формы (двусторонняя привязка)
             LastName = _editingDriver.LastName;
             FirstName = _editingDriver.FirstName;
             MiddleName = _editingDriver.MiddleName;
@@ -60,14 +120,10 @@ namespace VKDPLogistic.ViewModels
                 return;
             }
 
-            _editingDriver.LastName = LastName.Trim();
-            _editingDriver.FirstName = FirstName.Trim();
-            _editingDriver.MiddleName = MiddleName.Trim();
-            _editingDriver.LicenseNumber = LicenseNumber.Trim();
-            _editingDriver.Phone = Phone.Trim();
-            _editingDriver.Department = Department.Trim();
-
+            // ✅ Сущность уже обновлена через свойства выше, просто сохраняем
             context.SaveChanges();
+
+            MessageBox.Show("Изменения сохранены");
             CloseWindow(true);
         }
 
@@ -75,7 +131,7 @@ namespace VKDPLogistic.ViewModels
 
         private void CloseWindow(bool result)
         {
-            foreach (System.Windows.Window w in Application.Current.Windows)
+            foreach (Window w in Application.Current.Windows)
             {
                 if (w is Views.EditDriverWindow)
                 {

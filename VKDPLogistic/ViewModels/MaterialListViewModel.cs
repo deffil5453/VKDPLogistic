@@ -56,8 +56,17 @@ namespace VKDPLogistic.ViewModels
         private void Edit(object parameter)
         {
             if (SelectedMaterial == null) { MessageBox.Show("Выберите материал"); return; }
-            var w = new Views.EditMaterialWindow(); w.DataContext = new EditMaterialViewModel(SelectedMaterial);
-            if (w.ShowDialog() == true) Load(null);
+
+            // ✅ Передаём сущность + контекст в редактор
+            var w = new Views.EditMaterialWindow();
+            w.DataContext = new EditMaterialViewModel(SelectedMaterial, context);
+
+            if (w.ShowDialog() == true)
+            {
+                // ✅ Обновляем отображение коллекции
+                Load(null);
+                OnPropertyChanged("Materials");
+            }
         }
 
         private void Delete(object parameter)

@@ -20,7 +20,9 @@ namespace VKDPLogistic.ViewModels
         }
 
         private ProgramDbContext context;
-        private FuelRecord _editingRecord;
+        private FuelRecord _editingRecord; // ✅ Ссылка на объект из списка
+
+        // Поля формы
         private Trip _selectedTrip;
         private DateTime _recordDate;
         private decimal _liters;
@@ -28,29 +30,74 @@ namespace VKDPLogistic.ViewModels
         private decimal _odometer;
         private ObservableCollection<Trip> _trips;
 
-        public Trip SelectedTrip { get { return _selectedTrip; } set { _selectedTrip = value; OnPropertyChanged("SelectedTrip"); } }
-        public DateTime RecordDate { get { return _recordDate; } set { _recordDate = value; OnPropertyChanged("RecordDate"); } }
-        public decimal Liters { get { return _liters; } set { _liters = value; OnPropertyChanged("Liters"); } }
-        public decimal Price { get { return _price; } set { _price = value; OnPropertyChanged("Price"); } }
-        public decimal Odometer { get { return _odometer; } set { _odometer = value; OnPropertyChanged("Odometer"); } }
+        public Trip SelectedTrip
+        {
+            get { return _selectedTrip; }
+            set { _selectedTrip = value; OnPropertyChanged("SelectedTrip"); }
+        }
+
+        public DateTime RecordDate
+        {
+            get { return _recordDate; }
+            set
+            {
+                _recordDate = value;
+                OnPropertyChanged("RecordDate");
+                if (_editingRecord != null) _editingRecord.RecordDate = value; // ✅ Мгновенное обновление
+            }
+        }
+
+        public decimal Liters
+        {
+            get { return _liters; }
+            set
+            {
+                _liters = value;
+                OnPropertyChanged("Liters");
+                if (_editingRecord != null) _editingRecord.LitersAdded = value; // ✅ Мгновенное обновление
+            }
+        }
+
+        public decimal Price
+        {
+            get { return _price; }
+            set
+            {
+                _price = value;
+                OnPropertyChanged("Price");
+                if (_editingRecord != null) _editingRecord.PricePerLiter = value; // ✅ Мгновенное обновление
+            }
+        }
+
+        public decimal Odometer
+        {
+            get { return _odometer; }
+            set
+            {
+                _odometer = value;
+                OnPropertyChanged("Odometer");
+                if (_editingRecord != null) _editingRecord.OdometerReading = value; // ✅ Мгновенное обновление
+            }
+        }
+
         public ObservableCollection<Trip> Trips { get { return _trips; } set { _trips = value; OnPropertyChanged("Trips"); } }
 
         public ICommand SaveCommand { get; set; }
         public ICommand CancelCommand { get; set; }
 
-        public EditFuelViewModel(FuelRecord recordToEdit)
+        public EditFuelViewModel(FuelRecord recordToEdit, ProgramDbContext sharedContext)
         {
-            context = new ProgramDbContext();
+            context = sharedContext;
             _editingRecord = recordToEdit;
 
-            // Заполняем поля данными из редактируемой записи
+            // Заполняем поля (сработают сеттеры)
             SelectedTrip = _editingRecord.Trip;
             RecordDate = _editingRecord.RecordDate;
             Liters = _editingRecord.LitersAdded;
             Price = _editingRecord.PricePerLiter;
             Odometer = _editingRecord.OdometerReading;
 
-            // Загружаем список рейсов для ComboBox
+            // Загружаем список рейсов
             Trips = new ObservableCollection<Trip>();
             foreach (Trip t in context.Trips)
             {
@@ -67,14 +114,11 @@ namespace VKDPLogistic.ViewModels
             if (Liters <= 0) { MessageBox.Show("Укажите объём топлива больше 0"); return; }
             if (Price <= 0) { MessageBox.Show("Укажите цену за литр"); return; }
 
-            // Обновляем свойства отслеживаемой сущности
+            // Обновляем ID рейса (ComboBox)
             _editingRecord.TripIdentificationNumber = SelectedTrip.IdentificationNumber;
-            _editingRecord.RecordDate = RecordDate;
-            _editingRecord.LitersAdded = Liters;
-            _editingRecord.PricePerLiter = Price;
-            _editingRecord.OdometerReading = Odometer;
 
             context.SaveChanges();
+            MessageBox.Show("Изменения сохранены");
             CloseWindow(true);
         }
 
@@ -82,7 +126,7 @@ namespace VKDPLogistic.ViewModels
 
         private void CloseWindow(bool result)
         {
-            foreach (System.Windows.Window w in Application.Current.Windows)
+            foreach (Window w in Application.Current.Windows)
             {
                 if (w is Views.EditFuelWindow)
                 {

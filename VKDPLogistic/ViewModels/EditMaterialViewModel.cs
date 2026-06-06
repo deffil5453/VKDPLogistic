@@ -16,22 +16,45 @@ namespace VKDPLogistic.ViewModels
         }
 
         private ProgramDbContext context;
-        private MaterialType _editingMaterial;
+        private MaterialType _editingMaterial; // ✅ Сущность из общего контекста
+
         private string _name;
         private string _unitOfMeasure;
 
-        public string Name { get { return _name; } set { _name = value; OnPropertyChanged("Name"); } }
-        public string UnitOfMeasure { get { return _unitOfMeasure; } set { _unitOfMeasure = value; OnPropertyChanged("UnitOfMeasure"); } }
+        public string Name
+        {
+            get { return _name; }
+            set
+            {
+                _name = value;
+                OnPropertyChanged("Name");
+                if (_editingMaterial != null) _editingMaterial.Name = value; // ✅ Мгновенное обновление
+            }
+        }
+
+        public string UnitOfMeasure
+        {
+            get { return _unitOfMeasure; }
+            set
+            {
+                _unitOfMeasure = value;
+                OnPropertyChanged("UnitOfMeasure");
+                if (_editingMaterial != null) _editingMaterial.UnitOfMeasure = value; // ✅ Мгновенное обновление
+            }
+        }
 
         public ICommand SaveCommand { get; set; }
         public ICommand CancelCommand { get; set; }
 
-        public EditMaterialViewModel(MaterialType materialToEdit)
+        public EditMaterialViewModel(MaterialType materialToEdit, ProgramDbContext sharedContext)
         {
-            context = new ProgramDbContext();
+            context = sharedContext;
             _editingMaterial = materialToEdit;
+
+            // Заполняем поля (сработают сеттеры)
             Name = _editingMaterial.Name;
             UnitOfMeasure = _editingMaterial.UnitOfMeasure;
+
             SaveCommand = new ProgramCommand(OnSave);
             CancelCommand = new ProgramCommand(OnCancel);
         }
@@ -44,18 +67,13 @@ namespace VKDPLogistic.ViewModels
                 return;
             }
 
-            _editingMaterial.Name = Name.Trim();
-            _editingMaterial.UnitOfMeasure = UnitOfMeasure.Trim();
-
-            context.Update(_editingMaterial);
+            // Сущность уже обновлена через сеттеры
             context.SaveChanges();
+            MessageBox.Show("Изменения сохранены");
             CloseWindow(true);
         }
 
-        private void OnCancel(object parameter)
-        {
-            CloseWindow(false);
-        }
+        private void OnCancel(object parameter) { CloseWindow(false); }
 
         private void CloseWindow(bool result)
         {

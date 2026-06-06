@@ -19,6 +19,9 @@
         <DataTemplate DataType="{x:Type vm:FuelListViewModel}">
             <views:FuelListView/>
         </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:ServiceTypeListViewModel}">
+            <views:ServiceTypeListView/>
+        </DataTemplate>
         <DataTemplate DataType="{x:Type vm:ReportFleetViewModel}">
             <views:ReportFleetView/>
         </DataTemplate>
@@ -78,7 +81,11 @@
                                 Style="{StaticResource SidebarButton}">
                            
                         </Button>
-
+                        <!-- Кнопка для справочника видов работ ТО (только для админа) -->
+                        <Button Content="🔧 Виды работ ТО" 
+                                Command="{Binding ShowServiceTypesCommand}" 
+                                Style="{StaticResource SidebarButton}">                            
+                        </Button>
                         <Button Content="📋 Задания-наряды" 
                                 Command="{Binding ShowTripListCommand}" 
                                 Style="{StaticResource SidebarButton}"/>

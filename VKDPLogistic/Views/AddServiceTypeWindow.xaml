@@ -1,0 +1,71 @@
+﻿<Window x:Class="VKDPLogistic.Views.AddServiceTypeWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:VKDPLogistic.Views"
+        mc:Ignorable="d"
+         Title="Добавить вид работ ТО" Height="580" Width="480"
+        WindowStartupLocation="CenterScreen">
+    <Grid Margin="25">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Заголовок -->
+        <TextBlock Text="➕ Новый вид работ ТО" Style="{StaticResource PageTitle}" Grid.Row="0" Margin="0,0,0,20"/>
+
+        <!-- Форма в карточке -->
+        <Border Grid.Row="1" Style="{StaticResource Card}">
+            <StackPanel Margin="0,0,0,10">
+
+                <!-- Наименование * -->
+                <StackPanel Margin="0,0,0,20">
+                    <TextBlock Text="Наименование работ *" Style="{StaticResource Label}"/>
+                    <TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" Height="42"
+                             ToolTip="Например: ТО-1, Замена масла, Диагностика"/>
+                </StackPanel>
+
+                <!-- Единица измерения -->
+                <StackPanel Margin="0,0,0,20">
+                    <TextBlock Text="Единица измерения интервала" Style="{StaticResource Label}"/>
+                    <TextBox Text="{Binding UnitOfMeasure, UpdateSourceTrigger=PropertyChanged}" Height="42"
+                             ToolTip="км, мес, разово"/>
+                </StackPanel>
+
+                <!-- Интервал (км) -->
+                <StackPanel Margin="0,0,0,20">
+                    <TextBlock Text="Интервал (км)" Style="{StaticResource Label}"/>
+                    <TextBox Text="{Binding IntervalKm, UpdateSourceTrigger=PropertyChanged}" Height="42"
+                             ToolTip="Через сколько км рекомендовано повторное ТО"/>
+                </StackPanel>
+
+                <!-- Интервал (месяцы) -->
+                <StackPanel Margin="0,0,0,20">
+                    <TextBlock Text="Интервал (месяцев)" Style="{StaticResource Label}"/>
+                    <TextBox Text="{Binding IntervalMonths, UpdateSourceTrigger=PropertyChanged}" Height="42"
+                             ToolTip="Через сколько месяцев рекомендовано повторное ТО"/>
+                </StackPanel>
+
+                <!-- Описание -->
+                <StackPanel>
+                    <TextBlock Text="Описание работ" Style="{StaticResource Label}"/>
+                    <TextBox Text="{Binding Description, UpdateSourceTrigger=PropertyChanged}" Height="80"
+                             AcceptsReturn="True" TextWrapping="Wrap" VerticalContentAlignment="Top"
+                             ToolTip="Подробное описание выполняемых работ"/>
+                </StackPanel>
+
+            </StackPanel>
+        </Border>
+
+        <!-- Кнопки -->
+        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,20,0,0">
+            <Button Content="Отмена" Command="{Binding CancelCommand}" 
+                    Width="120" Height="42" Style="{StaticResource SecondaryButton}" Margin="0,0,12,0"/>
+            <Button Content="💾 Сохранить" Command="{Binding SaveCommand}" 
+                    Width="140" Height="42" Style="{StaticResource SuccessButton}"/>
+        </StackPanel>
+    </Grid>
+</Window>

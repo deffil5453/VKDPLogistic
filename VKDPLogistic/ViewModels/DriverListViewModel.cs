@@ -23,8 +23,16 @@ namespace VKDPLogistic.ViewModels
         private ObservableCollection<Driver> _drivers;
         private Driver _selectedDriver;
 
-        public ObservableCollection<Driver> Drivers { get { return _drivers; } set { _drivers = value; OnPropertyChanged("Drivers"); } }
-        public Driver SelectedDriver { get { return _selectedDriver; } set { _selectedDriver = value; OnPropertyChanged("SelectedDriver"); } }
+        public ObservableCollection<Driver> Drivers
+        {
+            get { return _drivers; }
+            set { _drivers = value; OnPropertyChanged("Drivers"); }
+        }
+        public Driver SelectedDriver
+        {
+            get { return _selectedDriver; }
+            set { _selectedDriver = value; OnPropertyChanged("SelectedDriver"); }
+        }
 
         public ICommand LoadDriversCommand { get; set; }
         public ICommand AddDriverCommand { get; set; }
@@ -48,6 +56,7 @@ namespace VKDPLogistic.ViewModels
             {
                 Drivers.Add(d);
             }
+            OnPropertyChanged("ActiveDriversCount");
         }
 
         private void AddDriver(object parameter)
@@ -65,10 +74,19 @@ namespace VKDPLogistic.ViewModels
                 MessageBox.Show("Выберите водителя для редактирования");
                 return;
             }
+
+            // ✅ ПЕРЕДАЁМ тот же объект + контекст, который его отслеживает
             var window = new Views.EditDriverWindow();
-            window.DataContext = new EditDriverViewModel(SelectedDriver);
+            window.DataContext = new EditDriverViewModel(SelectedDriver, context);
             bool? result = window.ShowDialog();
-            if (result == true) LoadDrivers(null);
+
+            // ✅ Принудительно обновляем таблицу после редактирования
+            // (так как Driver может не реализовывать INotifyPropertyChanged)
+            if (result == true)
+            {
+                LoadDrivers(null);
+                OnPropertyChanged("Drivers");
+            }
         }
 
         private void DeleteDriver(object parameter)
@@ -100,5 +118,19 @@ namespace VKDPLogistic.ViewModels
             LoadDrivers(null);
             MessageBox.Show("Водитель удалён из справочника");
         }
+
+        public int ActiveDriversCount
+        {
+            get
+            {
+                int count = 0;
+                foreach (Driver d in Drivers)
+                {
+                    if (d.IsActive == true) count = count + 1;
+                }
+                return count;
+            }
+        }
     }
 }
+

@@ -5,7 +5,7 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:VKDPLogistic.Views"
         mc:Ignorable="d"
-        Title="AddMaintenanceWindow" Height="450" Width="800">
+        Title="AddMaintenanceWindow" Height="750" Width="800">
     <Grid Margin="25">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
@@ -42,15 +42,15 @@
 
                     <!-- Тип работ -->
                     <StackPanel Margin="0,0,0,16">
-                        <TextBlock Text="Тип работ *" Style="{StaticResource Label}"/>
-                        <ComboBox Text="{Binding Type, UpdateSourceTrigger=PropertyChanged}" Height="42" IsEditable="True">
-                            <ComboBoxItem Content="ТО-1"/>
-                            <ComboBoxItem Content="ТО-2"/>
-                            <ComboBoxItem Content="Замена масла"/>
-                            <ComboBoxItem Content="Ремонт ходовой"/>
-                            <ComboBoxItem Content="Диагностика"/>
-                            <ComboBoxItem Content="Кузовной ремонт"/>
-                            <ComboBoxItem Content="Прочее"/>
+                        <TextBlock Text="Тип работ ТО" Style="{StaticResource Label}"/>
+                        <ComboBox ItemsSource="{Binding ServiceTypes}" 
+                              SelectedItem="{Binding SelectedServiceType}"
+                              Height="42">  
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding Name, TargetNullValue='Выберите вид работ'}"/>
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
                         </ComboBox>
                     </StackPanel>
 

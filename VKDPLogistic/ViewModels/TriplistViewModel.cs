@@ -5,7 +5,10 @@ using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Text;
 using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Documents;
 using System.Windows.Input;
+using System.Windows.Media;
 using VKDPLogistic.Data;
 using VKDPLogistic.Models;
 using VKDPLogistic.ViewModels.Command;
@@ -69,6 +72,8 @@ namespace VKDPLogistic.ViewModels
         public ICommand AddTripCommand { get; set; }
         public ICommand ClearFiltersCommand { get; set; }
         public ICommand EditTripCommand { get; set; }
+        public ICommand PrintTripCommand { get; set; }
+
         public TriplistViewModel()
         {
             context = new ProgramDbContext();
@@ -88,7 +93,103 @@ namespace VKDPLogistic.ViewModels
             AddTripCommand = new ProgramCommand(AddTrip);
             ClearFiltersCommand = new ProgramCommand(ClearFilters);
             EditTripCommand = new ProgramCommand(EditTrip);
+            PrintTripCommand = new ProgramCommand(PrintTrip);
             LoadTrips(null);
+        }
+        private void PrintTrip(object parameter)
+        {
+            if (SelectedTrip == null)
+            {
+                MessageBox.Show("Выберите рейс для печати наряда");
+                return;
+            }
+
+            // 1. Создаём печатный документ
+            FlowDocument doc = new FlowDocument();
+            doc.PagePadding = new Thickness(40); // Отступы от края листа (в пунктах)
+            doc.FontFamily = new FontFamily("Segoe UI");
+            doc.FontSize = 12;
+            doc.LineHeight = 18;
+
+            // Заголовок
+            Paragraph title = new Paragraph(new Run("ЗАДАНИЕ-НАРЯД № " + SelectedTrip.TripId));
+            title.FontSize = 18;
+            title.FontWeight = FontWeights.Bold;
+            title.TextAlignment = TextAlignment.Center;
+            title.Margin = new Thickness(0, 0, 0, 20);
+            doc.Blocks.Add(title);
+
+            // Разделитель
+            doc.Blocks.Add(new Paragraph(new Run("════════════════════════════════════"))
+            { TextAlignment = TextAlignment.Center, Margin = new Thickness(0, 0, 0, 15) });
+
+            // Данные
+            AddRow(doc, "📅 Дата выезда:", SelectedTrip.DepartureTime.ToString("dd.MM.yyyy HH:mm"));
+            if (SelectedTrip.ArrivalTime.HasValue)
+            {
+                AddRow(doc, "🏁 Дата прибытия:", SelectedTrip.ArrivalTime.Value.ToString("dd.MM.yyyy HH:mm"));
+            }
+            doc.Blocks.Add(new Paragraph()); // Пустая строка
+
+            AddRow(doc, "👨‍✈️ Водитель:", SelectedTrip.DriverName);
+            AddRow(doc, "🚚 Транспорт:", SelectedTrip.VehicleInfo);
+            doc.Blocks.Add(new Paragraph());
+
+            AddRow(doc, "📍 Маршрут:", "");
+            AddRow(doc, "   • Откуда:", SelectedTrip.StartLocation);
+            AddRow(doc, "   • Куда:", SelectedTrip.EndLocation);
+            doc.Blocks.Add(new Paragraph());
+
+            AddRow(doc, "📦 Груз:", SelectedTrip.MaterialName);
+            if (SelectedTrip.Tonnage > 0)
+            {
+                AddRow(doc, "   Вес:", SelectedTrip.Tonnage.ToString("F2") + " т");
+            }
+            doc.Blocks.Add(new Paragraph());
+
+            AddRow(doc, "🎯 Цель поездки:", SelectedTrip.Purpose);
+            doc.Blocks.Add(new Paragraph());
+
+            AddRow(doc, "📊 Статус:", SelectedTrip.Status);
+
+            // Разделитель перед подписями
+            doc.Blocks.Add(new Paragraph(new Run("════════════════════════════════════"))
+            { TextAlignment = TextAlignment.Center, Margin = new Thickness(0, 20, 0, 20) });
+
+            // Подписи
+            Paragraph signatures = new Paragraph();
+            signatures.Inlines.Add(new Run("Подпись водителя:      ___________________\n\n"));
+            signatures.Inlines.Add(new Run("Подпись диспетчера:   ___________________"));
+            signatures.FontWeight = FontWeights.Bold;
+            signatures.TextAlignment = TextAlignment.Left;
+            doc.Blocks.Add(signatures);
+
+            // 2. Открываем диалог печати
+            PrintDialog printDialog = new PrintDialog();
+            if (printDialog.ShowDialog() == true)
+            {
+                // 3. Печатаем документ
+                IDocumentPaginatorSource idpSource = doc;
+                printDialog.PrintDocument(idpSource.DocumentPaginator, "Waybill_" + SelectedTrip.TripId);
+
+                MessageBox.Show("✅ Документ отправлен на печать!", "Печать", MessageBoxButton.OK, MessageBoxImage.Information);
+            }
+        }
+
+        // Вспомогательный метод для добавления строк (чтобы код был чище)
+        private void AddRow(FlowDocument doc, string label, string value)
+        {
+            Paragraph p = new Paragraph();
+            p.Margin = new Thickness(0, 2, 0, 2);
+
+            Run rLabel = new Run(label + " ");
+            rLabel.FontWeight = FontWeights.SemiBold;
+
+            Run rValue = new Run(value);
+
+            p.Inlines.Add(rLabel);
+            p.Inlines.Add(rValue);
+            doc.Blocks.Add(p);
         }
         private void EditTrip(object parameter)
         {
@@ -98,7 +199,7 @@ namespace VKDPLogistic.ViewModels
                 return;
             }
 
-            // Загружаем полную сущность с привязанными данными для ComboBox
+            // ✅ Ищем полную сущность по ID из плоской строки
             Trip fullTrip = null;
             foreach (Trip t in context.Trips
                 .Include(t => t.Driver)
@@ -112,15 +213,43 @@ namespace VKDPLogistic.ViewModels
                 }
             }
 
-            if (fullTrip == null) return;
+            if (fullTrip == null)
+            {
+                MessageBox.Show("Не удалось загрузить данные рейса");
+                return;
+            }
 
+            // ✅ Передаём сущность + контекст в редактор
             var window = new Views.EditTripWindow();
-            window.DataContext = new EditTripViewModel(fullTrip);
+            window.DataContext = new EditTripViewModel(fullTrip, context);
             bool? result = window.ShowDialog();
 
+            // ✅ После редактирования обновляем плоскую строку в таблице
             if (result == true)
             {
-                LoadTrips(null);
+                foreach (TripRow row in Trips)
+                {
+                    LoadTrips(null);
+                    //if (row.TripId == fullTrip.IdentificationNumber)
+                    //{
+                    //    // Копируем обновлённые данные из сущности в плоскую строку
+                    //    row.DepartureTime = fullTrip.DepartureTime;
+                    //    row.ArrivalTime = fullTrip.ArrivalTime;
+                    //    row.DriverName = GetFullName(fullTrip.Driver);
+                    //    row.VehicleInfo = fullTrip.Vehicle != null
+                    //        ? fullTrip.Vehicle.Brand + " " + fullTrip.Vehicle.Model + " (" + fullTrip.Vehicle.LicensePlate + ")"
+                    //        : "Данные не загружены";
+                    //    row.StartLocation = fullTrip.StartLocation;
+                    //    row.EndLocation = fullTrip.EndLocation;
+                    //    row.MaterialName = fullTrip.MaterialType != null ? fullTrip.MaterialType.Name : "Не указан";
+                    //    row.Tonnage = fullTrip.Tonnage;
+                    //    row.Purpose = fullTrip.Purpose;
+                    //    row.Status = fullTrip.Status;
+                    //    break;
+                    //}
+                }
+                // Уведомляем об изменении коллекции (для перерисовки)
+                OnPropertyChanged("Trips");
             }
         }
         private void LoadTrips(object parameter)

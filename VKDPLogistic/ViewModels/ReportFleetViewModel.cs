@@ -6,7 +6,10 @@ using System.ComponentModel;
 using System.IO;
 using System.Text;
 using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Documents;
 using System.Windows.Input;
+using System.Windows.Media;
 using VKDPLogistic.Data;
 using VKDPLogistic.Models;
 using VKDPLogistic.ViewModels.Command;
@@ -222,32 +225,96 @@ namespace VKDPLogistic.ViewModels
 
         private void ExportReport(object parameter)
         {
-            if (ReportRows.Count == 0)
+            if (ReportRows == null || ReportRows.Count == 0)
             {
-                MessageBox.Show("Нет данных для экспорта");
+                MessageBox.Show("Нет данных для печати");
                 return;
             }
 
-            StringBuilder csv = new StringBuilder();
-            csv.AppendLine("Госномер;Марка/Модель;Рейсов;Литры;Пробег (км);Расход л/100км");
+            // 1. Создаём документ
+            FlowDocument doc = new FlowDocument();
+            doc.PagePadding = new Thickness(30);
+            doc.FontFamily = new FontFamily("Consolas"); // Моноширинный шрифт для таблиц
+            doc.FontSize = 10;
 
+            // Заголовок отчёта
+            Paragraph title = new Paragraph(new Run("ОТЧЁТ ПО АВТОПАРКУ"));
+            title.FontSize = 16;
+            title.FontWeight = FontWeights.Bold;
+            title.TextAlignment = TextAlignment.Center;
+            title.Margin = new Thickness(0, 0, 0, 20);
+            doc.Blocks.Add(title);
+
+            Paragraph period = new Paragraph(new Run($"Период: {StartDate:dd.MM.yyyy} - {EndDate:dd.MM.yyyy}"));
+            period.TextAlignment = TextAlignment.Center;
+            period.Margin = new Thickness(0, 0, 0, 20);
+            doc.Blocks.Add(period);
+
+            // Таблица
+            Table table = new Table();
+            table.CellSpacing = 0;
+            table.BorderThickness = new Thickness(1);
+            //table. = Brushes.Black;
+
+            // Колонки
+            TableColumn col1 = new TableColumn() { Width = new GridLength(1, GridUnitType.Star) };
+            TableColumn col2 = new TableColumn() { Width = new GridLength(1.5, GridUnitType.Star) };
+            TableColumn col3 = new TableColumn() { Width = new GridLength(0.8, GridUnitType.Star) };
+            TableColumn col4 = new TableColumn() { Width = new GridLength(0.9, GridUnitType.Star) };
+            TableColumn col5 = new TableColumn() { Width = new GridLength(1, GridUnitType.Star) };
+            TableColumn col6 = new TableColumn() { Width = new GridLength(1.2, GridUnitType.Star) };
+            table.Columns.Add(col1); table.Columns.Add(col2); table.Columns.Add(col3);
+            table.Columns.Add(col4); table.Columns.Add(col5); table.Columns.Add(col6);
+
+            // Заголовки таблицы
+            TableRowGroup header = new TableRowGroup();
+            TableRow headerRow = new TableRow() { Background = Brushes.LightGray, FontWeight = FontWeights.Bold };
+            AddCell(headerRow, "Госномер"); AddCell(headerRow, "Марка/Модель"); AddCell(headerRow, "Рейсов");
+            AddCell(headerRow, "Литры"); AddCell(headerRow, "Пробег"); AddCell(headerRow, "Расход");
+            header.Rows.Add(headerRow);
+            table.RowGroups.Add(header);
+
+            // Данные
+            TableRowGroup body = new TableRowGroup();
             foreach (FleetReportRow r in ReportRows)
             {
-                string line = r.LicensePlate + ";";
-                line = line + r.BrandModel + ";";
-                line = line + r.TripCount.ToString() + ";";
-                line = line + r.FuelLiters.ToString("F1") + ";";
-                line = line + r.Mileage.ToString("F1") + ";";
-                line = line + r.Consumption100km.ToString("F2");
-                csv.AppendLine(line);
+                TableRow row = new TableRow();
+                AddCell(row, r.LicensePlate);
+                AddCell(row, r.BrandModel);
+                AddCell(row, r.TripCount.ToString());
+                AddCell(row, r.FuelLiters.ToString("F1"));
+                AddCell(row, r.Mileage.ToString("F1"));
+                AddCell(row, r.Consumption100km.ToString("F2"));
+                body.Rows.Add(row);
             }
+            table.RowGroups.Add(body);
+            doc.Blocks.Add(table);
 
-            string filePath = Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.Desktop),
-                "FleetReport_" + DateTime.Now.ToString("yyyyMMdd") + ".csv");
+            // Итоги
+            doc.Blocks.Add(new Paragraph());
+            Paragraph totals = new Paragraph();
+            totals.Inlines.Add(new Run($"Итого рейсов: {TotalTrips}\n") { FontWeight = FontWeights.Bold });
+            totals.Inlines.Add(new Run($"Итого литров: {TotalLiters:F1}") { FontWeight = FontWeights.Bold });
+            doc.Blocks.Add(totals);
 
-            File.WriteAllText(filePath, csv.ToString(), Encoding.UTF8);
-            MessageBox.Show("Отчёт сохранён: " + filePath);
+            // 2. Диалог печати
+            PrintDialog printDialog = new PrintDialog();
+            if (printDialog.ShowDialog() == true)
+            {
+                IDocumentPaginatorSource idpSource = doc;
+                printDialog.PrintDocument(idpSource.DocumentPaginator, "FleetReport_" + DateTime.Now.ToString("yyyyMMdd"));
+                MessageBox.Show("✅ Отчёт отправлен на печать!", "Печать", MessageBoxButton.OK, MessageBoxImage.Information);
+            }
+        }
+
+        // Вспомогательный метод для ячеек таблицы
+        private void AddCell(TableRow row, string content)
+        {
+            TableCell cell = new TableCell(new Paragraph(new Run(content)));
+            cell.BorderThickness = new Thickness(1);
+            cell.Padding = new Thickness(5);
+            cell.TextAlignment = TextAlignment.Center;
+            row.Cells.Add(cell);
         }
         public class FleetReportRow
         {

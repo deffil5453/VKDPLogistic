@@ -27,9 +27,9 @@ namespace VKDPLogistic.ViewModels
         private Vehicle _selectedVehicleFilter;
         private ObservableCollection<Vehicle> _vehicles;
         private ObservableCollection<MaintenanceRow> _records = new ObservableCollection<MaintenanceRow>();
-
         private decimal _totalActualCost;
         private MaintenanceRow _selectedRecord;
+
         public MaintenanceRow SelectedRecord
         {
             get { return _selectedRecord; }
@@ -40,33 +40,26 @@ namespace VKDPLogistic.ViewModels
             get { return _startDate; }
             set { _startDate = value; OnPropertyChanged("StartDate"); }
         }
-
         public DateTime EndDate
         {
             get { return _endDate; }
             set { _endDate = value; OnPropertyChanged("EndDate"); }
         }
-
         public Vehicle SelectedVehicleFilter
         {
             get { return _selectedVehicleFilter; }
             set { _selectedVehicleFilter = value; OnPropertyChanged("SelectedVehicleFilter"); }
         }
-
         public ObservableCollection<Vehicle> Vehicles
         {
             get { return _vehicles; }
             set { _vehicles = value; OnPropertyChanged("Vehicles"); }
         }
-
         public ObservableCollection<MaintenanceRow> Records
         {
             get { return _records; }
             set { _records = value; OnPropertyChanged("Records"); }
         }
-
-        
-
         public decimal TotalActualCost
         {
             get { return _totalActualCost; }
@@ -85,7 +78,6 @@ namespace VKDPLogistic.ViewModels
             StartDate = DateTime.Today.AddDays(-90);
             EndDate = DateTime.Today;
 
-            // Загружаем транспорт + опция "Все"
             Vehicles = new ObservableCollection<Vehicle>();
             Vehicle allOption = new Vehicle();
             allOption.IdentificationNumber = 0;
@@ -108,19 +100,15 @@ namespace VKDPLogistic.ViewModels
 
         private void LoadRecords(object parameter)
         {
-            
             try
             {
-                // ✅ Всегда очищаем перед загрузкой — это безопасно даже если коллекция пуста
                 Records.Clear();
                 _totalActualCost = 0m;
 
-                // ✅ Запрашиваем данные. Если их нет — цикл просто не выполнится
                 var query = context.MaintenanceRecords.Include(m => m.Vehicle);
 
                 foreach (MaintenanceRecord rec in query)
                 {
-                    // Фильтры по дате и автомобилю
                     if (rec.RecordDate.Date < StartDate.Date) continue;
                     if (rec.RecordDate.Date > EndDate.Date.AddDays(1)) continue;
                     if (SelectedVehicleFilter != null && SelectedVehicleFilter.IdentificationNumber > 0)
@@ -128,7 +116,6 @@ namespace VKDPLogistic.ViewModels
                         if (rec.VehicleIdentificationNumber != SelectedVehicleFilter.IdentificationNumber) continue;
                     }
 
-                    // Заполняем строку
                     MaintenanceRow row = new MaintenanceRow();
                     row.RecordId = rec.IdentificationNumber;
                     row.RecordDate = rec.RecordDate;
@@ -147,8 +134,6 @@ namespace VKDPLogistic.ViewModels
             }
             catch (Exception ex)
             {
-                // ✅ Если ошибка (например, нет таблицы) — просто очищаем и показываем пустую таблицу
-                // Не ломаем приложение, не показываем страшные сообщения пользователю
                 System.Diagnostics.Debug.WriteLine($"⚠️ Ошибка загрузки ТО: {ex.Message}");
                 Records.Clear();
             }
@@ -170,7 +155,7 @@ namespace VKDPLogistic.ViewModels
                 return;
             }
 
-            // ✅ Находим полную сущность по ID из плоской строки
+            // Ищем сущность по ID из плоской строки
             MaintenanceRecord recordToEdit = null;
             foreach (MaintenanceRecord rec in context.MaintenanceRecords)
             {
@@ -187,10 +172,33 @@ namespace VKDPLogistic.ViewModels
                 return;
             }
 
+            // ✅ Передаём сущность + контекст в редактор
             var window = new Views.EditMaintenanceWindow();
-            window.DataContext = new EditMaintenanceViewModel(recordToEdit);
+            window.DataContext = new EditMaintenanceViewModel(recordToEdit, context);
             bool? result = window.ShowDialog();
-            if (result == true) LoadRecords(null);
+
+            // ✅ После редактирования обновляем плоскую строку И уведомляем интерфейс
+            if (result == true)
+            {
+                LoadRecords(null);
+                //foreach (MaintenanceRow row in Records)
+                //{
+                //    if (row.RecordId == recordToEdit.IdentificationNumber)
+                //    {
+                //        row.RecordDate = recordToEdit.RecordDate;
+                //        row.LicensePlate = recordToEdit.Vehicle?.LicensePlate ?? "";
+                //        row.Type = recordToEdit.Type;
+                //        row.Description = recordToEdit.Description;
+                //        row.EstimatedCost = recordToEdit.EstimatedCost;
+                //        row.ActualCost = recordToEdit.ActualCost;
+                //        row.CompletionStatus = recordToEdit.CompletionStatus;
+                //        break;
+                //    }
+                //}
+                // ✅ КЛЮЧЕВОЕ: принудительно обновляем таблицу
+                OnPropertyChanged("Records");
+                OnPropertyChanged("TotalActualCost");
+            }
         }
 
         private void DeleteRecord(object parameter)
@@ -201,7 +209,6 @@ namespace VKDPLogistic.ViewModels
                 return;
             }
 
-            // ✅ Находим сущность по ID
             MaintenanceRecord recordToDelete = null;
             foreach (MaintenanceRecord rec in context.MaintenanceRecords)
             {
@@ -240,16 +247,15 @@ namespace VKDPLogistic.ViewModels
         }
     }
 
-    // Плоский класс для отображения в DataGrid
     public class MaintenanceRow
     {
         public int RecordId { get; set; }
-        public DateTime RecordDate { get; set; }          // ✅ Для Binding="{Binding RecordDate}"
-        public string LicensePlate { get; set; } = "";    // ✅ Для Binding="{Binding LicensePlate}"
-        public string Type { get; set; } = "";            // ✅ Для Binding="{Binding Type}"
-        public string Description { get; set; } = "";     // ✅ Для Binding="{Binding Description}"
-        public decimal EstimatedCost { get; set; }        // ✅ Для Binding="{Binding EstimatedCost}"
-        public decimal ActualCost { get; set; }           // ✅ Для Binding="{Binding ActualCost}"
-        public string CompletionStatus { get; set; } = ""; // ✅ Для Binding="{Binding CompletionStatus}"
+        public DateTime RecordDate { get; set; }
+        public string LicensePlate { get; set; } = "";
+        public string Type { get; set; } = "";
+        public string Description { get; set; } = "";
+        public decimal EstimatedCost { get; set; }
+        public decimal ActualCost { get; set; }
+        public string CompletionStatus { get; set; } = "";
     }
 }

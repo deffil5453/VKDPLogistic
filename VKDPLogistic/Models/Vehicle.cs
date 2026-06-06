@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 using System.Text;
 
 namespace VKDPLogistic.Models
@@ -38,5 +39,7 @@ namespace VKDPLogistic.Models
         public ICollection<Trip> Trips { get; set; } = new List<Trip>();
         public ICollection<FuelRecord> FuelRecords { get; set; } = new List<FuelRecord>();
         public ICollection<MaintenanceRecord> MaintenanceRecords { get; set; } = new List<MaintenanceRecord>();
+        [NotMapped]
+        public string MaintenanceStatus { get; set; } = "";
     }
 }

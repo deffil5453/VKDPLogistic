@@ -20,7 +20,9 @@ namespace VKDPLogistic.ViewModels
         }
 
         private ProgramDbContext context;
-        private Trip _editingTrip;
+        private Trip _editingTrip; // ✅ Сущность, которую редактируем (из общего контекста)
+
+        // Поля формы
         private Driver _selectedDriver;
         private Vehicle _selectedVehicle;
         private MaterialType _selectedMaterial;
@@ -50,12 +52,13 @@ namespace VKDPLogistic.ViewModels
         public ICommand SaveCommand { get; set; }
         public ICommand CancelCommand { get; set; }
 
-        public EditTripViewModel(Trip tripToEdit)
+        // ✅ Конструктор принимает контекст извне
+        public EditTripViewModel(Trip tripToEdit, ProgramDbContext sharedContext)
         {
-            context = new ProgramDbContext();
-            _editingTrip = tripToEdit;
+            context = sharedContext; // ✅ Используем общий контекст
+            _editingTrip = tripToEdit; // ✅ Эта сущность уже отслеживается
 
-            // Заполняем поля данными из редактируемой записи
+            // Заполняем поля формы
             SelectedDriver = _editingTrip.Driver;
             SelectedVehicle = _editingTrip.Vehicle;
             SelectedMaterial = _editingTrip.MaterialType;
@@ -112,7 +115,7 @@ namespace VKDPLogistic.ViewModels
             _editingTrip.DepartureTime = DepartureDate;
             _editingTrip.Status = Status;
 
-            context.SaveChanges();
+            context.SaveChanges(); // ✅ Сохраняем через тот же контекст
             CloseWindow(true);
         }
 

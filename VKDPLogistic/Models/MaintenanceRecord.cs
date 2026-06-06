@@ -12,7 +12,8 @@ namespace VKDPLogistic.Models
 
         public int VehicleIdentificationNumber { get; set; }
         public Vehicle Vehicle { get; set; } = null!;
-
+        public int ServiceTypeId { get; set; }  // Nullable, так как старые записи могут быть без связи
+        public ServiceType? ServiceType { get; set; }
         public DateTime RecordDate { get; set; } = DateTime.Now;
 
         [Required]
